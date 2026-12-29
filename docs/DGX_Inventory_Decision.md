@@ -4,7 +4,7 @@
 
 공개용 사본이다. 개인 세션·프로젝트 식별자 및 클라이언트 키 이름을 익명화했다. 실측 수치와 결정 정책은 유지했다.
 
-기준 클러스터 인벤토리: [AGENT-DGX-INVENTORY.md](/home/bear8203/AGENT-DGX-INVENTORY.md)
+기준 클러스터 인벤토리: `AGENT-DGX-INVENTORY.md`
 
 Nemotron Decision, LiteLLM 모델 선택, OpenCode 컨텍스트 및 서브에이전트 위임의 운영 이력과 검증 결과를 관리한다. 과거 기록의 수치와 정책은 당시 상태다.
 
