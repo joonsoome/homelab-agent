@@ -1,0 +1,18 @@
+{
+  "llama_cpp_repository": "https://github.com/ggml-org/llama.cpp.git",
+  "llama_cpp_commit": "7eac9b583139229f67dffd2c5d50f007d6ced695",
+  "active_build": "/home/bear8203/llama.cpp/build-master-20261221",
+  "cmake": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "GGML_CUDA": "ON",
+    "CMAKE_CUDA_ARCHITECTURES": "121a-real"
+  },
+  "note": "Source checkout and active build directory captured on gx10. Other routes may depend on additional previously built binaries.",
+  "llama_server_build": 5024,
+  "llama_server_version": "1.2.0-dev",
+  "llama_swap_version": "v263 (e33e97b)",
+  "cuda_toolkit": "13.5.79",
+  "driver": "580.196.07",
+  "kernel": "7.0.0-1028-nvidia",
+  "gpu": "NVIDIA GB10"
+}

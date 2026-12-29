@@ -1,0 +1,21 @@
+diff --git a/scripts/config.sh b/scripts/config.sh
+index 485def0..27d2e25 100755
+--- a/scripts/config.sh
++++ b/scripts/config.sh
+@@ -391,5 +391,5 @@ dsv41_engine_env() {
+     "TF_DSV41_BIAS_VL=$([[ "$VISION" == 1 ]] && echo 1 || echo 0)"
+     "TF_DSV41_GRAMMAR=$GRAMMAR"
+-    "TENSORFOLD_TOOL_GRAMMAR=0"
++    "TENSORFOLD_TOOL_GRAMMAR=${TOOL_GRAMMAR:-0}"
+     "TF_DSV41_SESSIONS=$SESSIONS"
+     "TF_DSV41_PREFILL_PIECES=$PREFILL_PIECES"
+diff --git a/start.sh b/start.sh
+index 7a2bb9b..8288976 100755
+--- a/start.sh
++++ b/start.sh
+@@ -34,4 +34,5 @@ SERVE=(tensorfold-dsv41 serve /model --host "$HOST" --port "$PORT" --name "$SERV
+ [[ "$DRAFTS" != 0 ]] || SERVE+=(--no-drafts)
+ [[ -z "$REASONING_EFFORT" ]] || SERVE+=(--reasoning-effort "$REASONING_EFFORT")
++[[ "${LOOP_GUARD:-0}" != 1 ]] || SERVE+=(--loop-guard)
+ [[ "$API_KEY" != 1 ]] || SERVE+=(--api-key-file "$API_KEY_IN_CONTAINER")
+ SERVE+=("$@")

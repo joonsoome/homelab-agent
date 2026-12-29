@@ -1,0 +1,22 @@
+[Unit]
+Description=DeepSeek V4.1 TensorFold single Spark
+After=docker.service network-online.target attic.service
+Requires=docker.service attic.service
+Wants=network-online.target
+StartLimitIntervalSec=1800
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=bear8203
+Environment=HOME=/home/bear8203
+Environment=PATH=/home/bear8203/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=/home/bear8203/DeepSeek-V4.1-Flash-1214-One-DGX-Spark
+ExecStart=/usr/bin/bash ./systemd/supervise.sh
+ExecStop=/usr/bin/bash ./stop.sh
+Restart=on-failure
+RestartSec=60
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

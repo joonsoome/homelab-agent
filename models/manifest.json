@@ -1,0 +1,65 @@
+{
+  "nemotron_decision": {
+    "repo": "dbirks/NVIDIA-Nemotron-3.5-Decision-8B-GGUF",
+    "revision": "3a8af44e3716e3bf0ee0fc62e019b4cb4a4dab67",
+    "files": [
+      {
+        "source": "NVIDIA-Nemotron-3.5-Decision-8B-Q8_0.gguf",
+        "destination": "models/nemotron-decision-8b-q8/NVIDIA-Nemotron-3.5-Decision-8B-Q8_0.gguf",
+        "bytes": 9028874112,
+        "sha256": "fb6abf6cfa38b364c35c4ed1ef931d01cbc45c50d3c7823ac87d8d0fbfb6e4a7"
+      }
+    ]
+  },
+  "qwen_generation": {
+    "repo": "nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+    "revision": "b2ee9424ddd4a7fba9860d5cf76ce3efad6fba6a",
+    "files": [
+      {
+        "source": "Q5_K_M-Paired/Qwen4-35B-A3B-Unbound-Q5_K_M-Paired-00001-of-00002.gguf",
+        "destination": "models/qwen4-unbound-v20-q5km/Q5_K_M-Paired/Qwen4-35B-A3B-Unbound-Q5_K_M-Paired-00001-of-00002.gguf",
+        "bytes": 28795805952,
+        "sha256": "6edc0b76f3e690d8954eb2047fc01e5ce05b38978ca0e429a12080630bb57a77"
+      },
+      {
+        "source": "Q5_K_M-Paired/Qwen4-35B-A3B-Unbound-Q5_K_M-Paired-00002-of-00002.gguf",
+        "destination": "models/qwen4-unbound-v20-q5km/Q5_K_M-Paired/Qwen4-35B-A3B-Unbound-Q5_K_M-Paired-00002-of-00002.gguf",
+        "bytes": 15360344256,
+        "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
+      },
+      {
+        "source": "mmproj-BF16.gguf",
+        "destination": "models/qwen4-unbound-v20-q5km/mmproj-BF16.gguf",
+        "bytes": 902821920,
+        "sha256": "ad8175a6a4686560ecae30b82e1895525329eccd14ff7f798acbfb345ead4af7"
+      }
+    ]
+  },
+  "qwen_ple": {
+    "repo": "nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+    "revision": "5602bf05badf05ff423cefbda65ce652deeab713",
+    "files": [
+      {
+        "source": "engram/Qwen4-35B-A3B-Unbound-engram-Q8_0.gguf_file",
+        "destination": "models/qwen4-unbound-v14-q4km/Qwen4-35B-A3B-Unbound-engram-Q8_0.gguf",
+        "bytes": 21760487616,
+        "sha256": "5264f7d48ed90012e76c38346b24baa1d7e104bec5ddf56f1f343c1d1b93b17c"
+      }
+    ]
+  },
+  "qwen_opencode_lora": {
+    "repo": "harness-hub/Qwen4-35B-A3B-opencode-adapted-xhigh-preview",
+    "revision": "7c61c85ca7f382dc8dc905d42cb3d973fc144d13",
+    "source_sha256": "ab29a4c67df22b96b147b80cdd2dca6090733e16a97c8f37b673af0ff2ed0b77",
+    "converted_file": "adapters/qwen4-opencode-harness/qwen4-opencode-harness-f16.gguf",
+    "converted_sha256": "12bd0c36de37c50a69cd9415bb679100758915b97f67a5fbe91c31ca8c82eae4",
+    "conversion": "Use existing verified GGUF or convert source with llama.cpp convert_lora_to_gguf.py and base config; restore exact hash before activating."
+  },
+  "deepseek": {
+    "repo": "Mia-AiLab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark",
+    "revision": "79cfc0c795b7a4035e0ea4f74bc79d8fd47cb7a0",
+    "destination": "/home/bear8203/models/hf/DeepSeek-V4.1-Flash-1214-One-DGX-Spark",
+    "upstream_checksums": "deepseek-upstream.SHA256SUMS",
+    "note": "Upstream source manifest also covers original assets removed after validated Engram preparation; reconstruct by following the pinned runtime recipe."
+  }
+}

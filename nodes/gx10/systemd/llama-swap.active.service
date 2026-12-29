@@ -1,0 +1,22 @@
+[Unit]
+Description=llama-swap for local llama.cpp model routing
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/bear8203/llama.cpp
+ExecStart=/home/bear8203/llama.cpp/scripts/start-llama-swap.sh
+Restart=on-failure
+RestartSec=5
+Environment=HOME=/home/bear8203
+Environment=PATH=/home/bear8203/llama.cpp/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/bin
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=false
+ReadWritePaths=/home/bear8203/llama.cpp
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=default.target

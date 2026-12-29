@@ -1,0 +1,23 @@
+model_list:
+litellm_settings:
+  callbacks:
+    - decision_router.proxy_handler_instance
+  cache: true
+  cache_params:
+    type: redis
+    host: redis
+    port: 6379
+    password: os.environ/REDIS_PASSWORD
+    namespace: litellm
+    ttl: 240
+
+general_settings:
+  disable_env_credential_login: true
+
+router_settings:
+  enable_pre_call_checks: true
+  context_window_fallbacks:
+    - qwen4-35b-a3b-instruct: [deepseek-v4-flash]
+    - qwen4-35b-a3b-thinking: [deepseek-v4-flash-high]
+    - qwen4-35b-a3b-opencode: [deepseek-v4-flash-high]
+    - qwen4-35b-a3b-agent: [deepseek-v4-flash-high]

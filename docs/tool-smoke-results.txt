@@ -1,0 +1,2 @@
+deepseek-v4-flash-agent decision-v2-tool-[test-id-redacted] tool roundtrip PASS 'The tool returned the value **beta**.'
+qwen4-35b-a3b-agent decision-v2-tool-[test-id-redacted] tool roundtrip PASS 'The tool returned the value **beta**.'

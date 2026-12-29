@@ -1,0 +1,158 @@
+# Optional host-local overrides for gx10.
+# This file is merged after config/llama-swap.overrides.yaml and applies only on gx10.
+
+groups:
+  resident-local:
+    persistent: true
+    swap: false
+    exclusive: false
+    members:
+      - qwen-qwen3-reranker-0-6b
+      - embeddinggemma-2
+      - nemotron-decision-8b
+  chat-local:
+    # Large chat models swap within this group; auxiliary residents stay loaded.
+    persistent: false
+    swap: true
+    exclusive: false
+    members:
+      - inkling-2-mini-uncensored
+      - qwen4-35b-a3b-uncensored
+
+disabled_models:
+  - qwen3-embedding-4b # Retired 2026-12-23; Gemma 768-dim replaced it. Model dir removed.
+  - qwen4-unbound-v20-q5km # Served through existing Qwen4 route.
+  - qwen4-unbound-v14-q4km # Served through the existing qwen4 route.
+  - qwen4-openuncensored-q4-k-m # Retained for rollback.
+  # Served through the existing Qwen4 route, preserving client model IDs.
+  - qwen4-sc117-ud-q4-k-m
+  # Served through the existing Inkling route below.
+  - inkling-2-mini-atomic-q4k
+  - inkling-unbound-v31-iq3s
+  # Nanbeige retired from serving; model files and prior override remain for rollback.
+  - nanbeige4-3-33b-uncensored
+  # Qwen3.8 is disabled; its retained override below is commented out.
+  - qwen3.8-27b
+  - qwen38-27b-aggressive-q4-k-p
+  - gemma-4-e4b-uncensored-hauhaucs-aggressive
+  - qwen3-6-35b-a3b-uncensored-hauhaucs-aggressive
+  - nemotron-decision-8b-q8 # Served through explicit nemotron-decision-8b route.
+hooks:
+  on_startup:
+    preload:
+      - qwen4-35b-a3b-uncensored
+      - qwen-qwen3-reranker-0-6b
+      - embeddinggemma-2
+      - nemotron-decision-8b
+models:
+
+  nemotron-decision-8b:
+    name: NVIDIA-Nemotron-3.5-Decision-8B-Q8_0
+    description: "Decision model (choice/noul/score) via /v1/systemone; Q8_0, 8192 context, single slot."
+    concurrencyLimit: 1
+    ttl: -1
+    cmd: >-
+      ${env.LLAMA_SERVER_BIN} --host 127.0.0.1 --port ${PORT}
+      --model /home/bear8203/llama.cpp/models/nemotron-decision-8b-q8/NVIDIA-Nemotron-3.5-Decision-8B-Q8_0.gguf
+      --ctx-size 8192 --parallel 1 --batch-size 8192 --ubatch-size 8192
+      --n-gpu-layers all --flash-attn on --cache-ram 0 --jinja --no-ui --load-mode none
+      --threads 12 --threads-batch 12 --threads-http 2 --poll 50 --sleep-idle-seconds -1
+
+  embeddinggemma-2:
+    name: EmbeddingGemma-2-Q8_0-Multimodal
+    description: "768-dimensional text, image, audio and video embeddings; Q8_0 model and projector."
+    concurrencyLimit: 4
+    ttl: -1
+    cmd: >-
+      ${env.LLAMA_SERVER_BIN} --host 127.0.0.1 --port ${PORT}
+      --model /home/bear8203/llama.cpp/models/embeddinggemma-2/embeddinggemma-2-Q8_0.gguf
+      --mmproj /home/bear8203/llama.cpp/models/embeddinggemma-2/mmproj-Q8_0.gguf
+      --ctx-size 8192 --batch-size 8192 --ubatch-size 8192
+      --n-gpu-layers ${env.LLAMA_SERVER_GPU_LAYERS} --parallel 1
+      --threads 6 --threads-batch 6 --threads-http 2
+      --poll ${env.LLAMA_SERVER_POLL} --sleep-idle-seconds ${env.LLAMA_SERVER_IDLE_SECONDS}
+      --embedding --pooling mean ${env.LLAMA_SERVER_EXTRA_ARGS}
+
+  qwen4-35b-a3b-uncensored:
+    name: Qwen4-35B-A3B-Unbound-v2.0-Q5_K_M-Paired-Vision
+    description: "Unbound v2.0 Paired Q5_K_M with Q8_0 PLE, BF16 vision, OpenCode LoRA, embedded MTP; 524288 shared context, 262144 per slot, and eight slots."
+    concurrencyLimit: 8
+    ttl: -1
+    cmd: >-
+      ${env.LLAMA_SERVER_BIN} --host 127.0.0.1 --port ${PORT}
+      --model /home/bear8203/llama.cpp/models/qwen4-unbound-v20-q5km/Q5_K_M-Paired/Qwen4-35B-A3B-Unbound-Q5_K_M-Paired-00001-of-00002.gguf
+      --ple /home/bear8203/llama.cpp/models/qwen4-unbound-v14-q4km/Qwen4-35B-A3B-Unbound-engram-Q8_0.gguf
+      --lora-scaled /home/bear8203/llama.cpp/adapters/qwen4-opencode-harness/qwen4-opencode-harness-f16.gguf:0.0
+      --mmproj /home/bear8203/llama.cpp/models/qwen4-unbound-v20-q5km/mmproj-BF16.gguf
+      --ctx-size 524288 --parallel 8 --kv-unified --kv-unified-per-slot 262144 --cont-batching
+      --batch-size 2048 --ubatch-size 1024 --cache-type-k q8_0 --cache-type-v q8_0
+      --cache-ram 12288 --cache-reuse 2048 --cache-idle-slots --cache-prompt
+      --ctx-checkpoints 48 --checkpoint-min-step 2048 --slot-prompt-similarity 0.35
+      --n-gpu-layers all --fit off --flash-attn on --load-mode mmap --lazy-mode on --no-host -ot per_layer_token_embd=CPU
+      --threads 12 --threads-batch 12 --threads-http 4 --poll 50 --jinja --no-ui
+      --spec-type draft-mtp --spec-draft-n-max 3
+      --temp 0.7 --top-p 0.95 --top-k 20 --repeat-penalty 1.0
+
+  inkling-2-mini-uncensored:
+    name: Inkling-2-Mini-Unbound-v3.1-GSQ-RCO-IQ3_S-Vision
+    description: "Inkling 2 Mini Unbound v3.1 GSQ-RCO IQ3_S, BF16 vision and DFlash2 Q8_0; 131072 shared context, four slots, thinking effort 0.5."
+    concurrencyLimit: 8
+    ttl: -1
+    env:
+      - 'LLAMA_ARG_CHAT_TEMPLATE_KWARGS={"reasoning_effort":0.5}'
+    cmd: >-
+      /home/bear8203/llama.cpp/repo/build-cuda135-20261202/bin/llama-server --host 127.0.0.1 --port ${PORT}
+      --model /home/bear8203/llama.cpp/models/inkling-unbound-v31-iq3s/Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-IQ3_S.gguf
+      --mmproj /home/bear8203/llama.cpp/models/inkling-unbound-v31-iq3s/mmproj-Inkling-2-Mini-BF16.gguf
+      --spec-type draft-dflash2 --spec-draft-model /home/bear8203/llama.cpp/drafters/inkling-dflash2/Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf --spec-draft-n-max 7
+      --ctx-size 131072 --parallel 4 --kv-unified --cont-batching --batch-size 2048 --ubatch-size 256
+      --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0 --fit off
+      --cache-type-k q8_0 --cache-type-v q8_0 --n-gpu-layers all --flash-attn on
+      --threads 12 --threads-batch 12 --threads-http 4 --jinja --no-ui
+
+
+  qwen-qwen3-reranker-0-6b:
+    # Moved from gx10-2. Keep the established lean, stateless reranking profile.
+    aliases:
+      - qwen3-reranker-0.6b
+    cmd: >-
+      ${env.LLAMA_SERVER_BIN} --host 127.0.0.1 --port ${PORT}
+      --model /home/bear8203/llama.cpp/models/qwen-qwen3-reranker-0-6b/Qwen.Qwen3-Reranker-0.6B.Q6_K.gguf
+      --ctx-size 8192
+      --batch-size 2048
+      --ubatch-size 2048
+      --n-gpu-layers ${env.LLAMA_SERVER_GPU_LAYERS}
+      --parallel 2
+      --no-cache-prompt
+      --no-cache-idle-slots
+      --cache-ram 0
+      --ctx-checkpoints 0
+      --threads 6 --threads-batch 6 --threads-http 2
+      --poll ${env.LLAMA_SERVER_POLL}
+      --sleep-idle-seconds ${env.LLAMA_SERVER_IDLE_SECONDS}
+      --embedding --pooling rank --rerank ${env.LLAMA_SERVER_EXTRA_ARGS}
+
+
+# Qwen3.8 disabled at operator request; retain the exact override for reactivation.
+#   qwen3.8-27b:
+#     aliases:
+#       - qwen38-27b
+#     name: Qwen3.8-27B-Aggressive-Q4_K_P-FastMTP-Vision
+#     description: "256K native context, BF16 vision, F16 KV, parallel-4 serving profile with HauhauCS FastMTP."
+#     concurrencyLimit: 4
+#     # Keep the boot-default chat model ready until another chat route is requested.
+#     ttl: -1
+#     env:
+#       - "GGML_CUDA_GRAPH_OPT=1"
+#     cmd: >-
+#       /home/bear8203/llama.cpp/repo-fastmtp/build/bin/llama-server --host 127.0.0.1 --port ${PORT} --model
+#       /home/bear8203/llama.cpp/models/qwen38-27b-aggressive-q4-k-p/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf --mmproj /home/bear8203/llama.cpp/models/qwen38-27b-aggressive-q4-k-p/mmproj-Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-BF16.gguf --ctx-size 262144 --parallel
+#       4 --kv-unified --batch-size 8192 --ubatch-size 2048
+#       --cache-type-k f16 --cache-type-v f16 --cache-ram 12288
+#       --cont-batching --cache-idle-slots --cache-prompt --ctx-checkpoints 32 --checkpoint-min-step
+#       4096 --slot-prompt-similarity 0.35 --n-gpu-layers all --flash-attn
+#       on --threads 12 --threads-batch 12 --threads-http
+#       4 --poll 50 --jinja --image-min-tokens 1024
+#       --load-mode none --no-ui --spec-type draft-mtp --spec-draft-n-max
+#       4 --spec-draft-p-min 0 --spec-draft-model /home/bear8203/llama.cpp/models/qwen38-27b-aggressive-q4-k-p/draft/FastMTP-32K.gguf --spec-draft-ngl
+#       all

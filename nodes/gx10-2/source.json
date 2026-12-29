@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark.git",
+  "commit": "b08c3201e943558f85cfce5b90d933b53051b542",
+  "working_directory": "/home/bear8203/DeepSeek-V4.1-Flash-1214-One-DGX-Spark",
+  "image_tag": "tensorfold-dsv41:dsv41-mul1-tp2-3304323c2bfe",
+  "local_image_id": "sha256:f27304c8292aa753425654e3743150155d6d5e5259ef12d33f417c35944a6dff",
+  "context": 1048576,
+  "pool_tokens": 1048576,
+  "parallel": 4,
+  "port": 8089,
+  "driver": "580.196.07",
+  "kernel": "7.0.0-1028-nvidia",
+  "gpu": "NVIDIA GB10",
+  "attic": "0.1.9, heap mode validated for driver 580.196.07 (see inventory); node-local keys excluded"
+}

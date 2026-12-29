@@ -1,0 +1,31 @@
+# Example for the same management LAN; supply PostgreSQL separately.
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm@sha256:a6306e48c148a33b564a0837a987a5d7f37b976b1562b16b8f4accd3b08db26a
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "8"]
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?configure PostgreSQL}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?configure master key}
+      STORE_MODEL_IN_DB: "True"
+      PYTHONPATH: /app
+      UPSTREAM_API_KEY: ${UPSTREAM_API_KEY:-unused}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?configure Redis password}
+      DECISION_ROUTER_SHADOW: "1"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./decision_router.py:/app/decision_router.py:ro
+    depends_on:
+      - redis
+    restart: unless-stopped
+  redis:
+    image: redis@sha256:ca1cb6df9313d0186b68f19b60fc2802e0c76e8542b2c05650b560e7bbb3cc8f
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?configure Redis password}"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+volumes:
+  redis-data:

@@ -1,0 +1,17 @@
+# Optional shared overrides merged into config/llama-swap.yaml on every node.
+# Keep cluster-wide defaults here only.
+#
+# Host-local resident sets, preload hooks, and model-specific exceptions belong in:
+# - config/llama-swap.gx10.overrides.yaml
+# - config/llama-swap.gx10-2.overrides.yaml
+#
+# Example:
+# models:
+#   qwen3-8b-instruct-q4-k-m:
+#     aliases:
+#       - qwen3-8b
+#     ttl: 900
+#     env:
+#       - "CUDA_VISIBLE_DEVICES=0"
+
+models: {}

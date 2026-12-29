@@ -1,0 +1,254 @@
+[
+  {
+    "model_name": "deepseek-v4-flash-agent",
+    "litellm_params": {
+      "api_base": "http://192.168.0.131:8089/v1",
+      "custom_llm_provider": "openai",
+      "model": "openai/DeepSeek-V4.1-Flash-1214",
+      "top_p": 0.9,
+      "extra_body": {
+        "min_p": 0.05,
+        "top_k": 20,
+        "thinking_budget": 4096,
+        "reasoning_effort": "low"
+      },
+      "max_tokens": 131072,
+      "temperature": 0.6
+    },
+    "model_info": {
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
+      "mode": "chat",
+      "max_tokens": 131072,
+      "supports_vision": true,
+      "max_input_tokens": 917504,
+      "max_output_tokens": 131072,
+      "supports_reasoning": true,
+      "supports_video_input": true,
+      "supports_function_calling": true,
+      "supports_parallel_function_calling": true
+    }
+  },
+  {
+    "model_name": "qwen4-35b-a3b-instruct",
+    "litellm_params": {
+      "api_base": "http://192.168.0.130:11434/v1",
+      "custom_llm_provider": "openai",
+      "model": "qwen4-35b-a3b-uncensored",
+      "top_k": 20,
+      "top_p": 0.8,
+      "extra_body": {
+        "cache_prompt": true,
+        "chat_template_kwargs": {
+          "enable_thinking": false,
+          "reasoning_effort": "off"
+        }
+      },
+      "max_tokens": 32768,
+      "temperature": 0.7
+    },
+    "model_info": {
+      "mode": "chat",
+      "max_tokens": 32768,
+      "supports_vision": true,
+      "max_input_tokens": 229376,
+      "max_output_tokens": 32768,
+      "supports_reasoning": true,
+      "supports_video_input": true,
+      "supports_function_calling": true,
+      "supports_parallel_function_calling": false
+    }
+  },
+  {
+    "model_name": "deepseek-v4-flash-max",
+    "litellm_params": {
+      "api_base": "http://192.168.0.131:8089/v1",
+      "custom_llm_provider": "openai",
+      "model": "openai/DeepSeek-V4.1-Flash-1214",
+      "top_p": 0.9,
+      "extra_body": {
+        "min_p": 0.05,
+        "top_k": 20,
+        "thinking_budget": 8192,
+        "reasoning_effort": "low"
+      },
+      "max_tokens": 131072,
+      "temperature": 0.6
+    },
+    "model_info": {
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
+      "mode": "chat",
+      "max_tokens": 131072,
+      "supports_vision": true,
+      "max_input_tokens": 917504,
+      "max_output_tokens": 131072,
+      "supports_reasoning": true,
+      "supports_function_calling": true,
+      "supports_parallel_function_calling": true
+    }
+  },
+  {
+    "model_name": "deepseek-v4-flash-high",
+    "litellm_params": {
+      "api_base": "http://192.168.0.131:8089/v1",
+      "custom_llm_provider": "openai",
+      "model": "openai/DeepSeek-V4.1-Flash-1214",
+      "top_p": 0.9,
+      "extra_body": {
+        "min_p": 0.05,
+        "top_k": 20,
+        "thinking_budget": 4096,
+        "reasoning_effort": "low"
+      },
+      "max_tokens": 131072,
+      "temperature": 0.6
+    },
+    "model_info": {
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
+      "mode": "chat",
+      "max_tokens": 131072,
+      "supports_vision": true,
+      "max_input_tokens": 917504,
+      "max_output_tokens": 131072,
+      "supports_reasoning": true,
+      "supports_function_calling": true,
+      "supports_parallel_function_calling": true
+    }
+  },
+  {
+    "model_name": "qwen4-35b-a3b-agent",
+    "litellm_params": {
+      "api_base": "http://192.168.0.130:11434/v1",
+      "model": "openai/qwen4-35b-a3b-uncensored",
+      "top_p": 0.95,
+      "extra_body": {
+        "lora": [
+          {
+            "id": 0,
+            "scale": 1
+          }
+        ],
+        "cache_prompt": true,
+        "reasoning_format": "deepseek",
+        "chat_template_kwargs": {
+          "enable_thinking": true,
+          "reasoning_effort": "xhigh"
+        }
+      },
+      "max_tokens": 32768,
+      "temperature": 1.0
+    },
+    "model_info": {
+      "mode": "chat",
+      "max_tokens": 32768,
+      "supports_vision": true,
+      "max_input_tokens": 229376,
+      "max_output_tokens": 32768,
+      "supports_reasoning": true,
+      "supports_video_input": true,
+      "supports_function_calling": true,
+      "supports_parallel_function_calling": false,
+      "input_cost_per_token": null,
+      "output_cost_per_token": null
+    }
+  },
+  {
+    "model_name": "qwen4-35b-a3b-opencode",
+    "litellm_params": {
+      "api_base": "http://192.168.0.130:11434/v1",
+      "model": "openai/qwen4-35b-a3b-uncensored",
+      "top_p": 0.95,
+      "extra_body": {
+        "lora": [
+          {
+            "id": 0,
+            "scale": 1
+          }
+        ],
+        "cache_prompt": true,
+        "reasoning_format": "deepseek",
+        "chat_template_kwargs": {
+          "enable_thinking": true,
+          "reasoning_effort": "xhigh"
+        }
+      },
+      "max_tokens": 32768,
+      "temperature": 1.0
+    },
+    "model_info": {
+      "mode": "chat",
+      "max_tokens": 32768,
+      "supports_vision": true,
+      "max_input_tokens": 229376,
+      "max_output_tokens": 32768,
+      "supports_reasoning": true,
+      "supports_video_input": true,
+      "supports_function_calling": true,
+      "input_cost_per_token": null,
+      "output_cost_per_token": null,
+      "supports_parallel_function_calling": false
+    }
+  },
+  {
+    "model_name": "deepseek-v4-flash",
+    "litellm_params": {
+      "api_base": "http://192.168.0.131:8089/v1",
+      "custom_llm_provider": "openai",
+      "model": "openai/DeepSeek-V4.1-Flash-1214",
+      "top_p": 0.9,
+      "extra_body": {
+        "min_p": 0.05,
+        "top_k": 20,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "max_tokens": 131072,
+      "temperature": 0.6
+    },
+    "model_info": {
+      "mode": "chat",
+      "max_tokens": 131072,
+      "supports_vision": true,
+      "max_input_tokens": 917504,
+      "max_output_tokens": 131072,
+      "supports_reasoning": false,
+      "supports_function_calling": true,
+      "supports_parallel_function_calling": true
+    }
+  },
+  {
+    "model_name": "qwen4-35b-a3b-thinking",
+    "litellm_params": {
+      "api_base": "http://192.168.0.130:11434/v1",
+      "custom_llm_provider": "openai",
+      "model": "qwen4-35b-a3b-uncensored",
+      "top_k": 20,
+      "top_p": 0.95,
+      "extra_body": {
+        "cache_prompt": true,
+        "reasoning_format": "deepseek",
+        "chat_template_kwargs": {
+          "enable_thinking": true,
+          "reasoning_effort": "xhigh"
+        },
+        "thinking_budget_tokens": 8192
+      },
+      "max_tokens": 32768,
+      "temperature": 1
+    },
+    "model_info": {
+      "mode": "chat",
+      "max_tokens": 32768,
+      "supports_vision": true,
+      "max_input_tokens": 229376,
+      "max_output_tokens": 32768,
+      "supports_reasoning": true,
+      "supports_video_input": true,
+      "supports_function_calling": true,
+      "supports_parallel_function_calling": false
+    }
+  }
+]

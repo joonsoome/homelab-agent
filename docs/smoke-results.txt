@@ -1,0 +1,10 @@
+deepseek-v4-flash-agent text stream 'READY' 2.24
+deepseek-v4-flash-agent image 'blue' 1.48
+deepseek-v4-flash-agent local edit '' 8.76
+deepseek-v4-flash-agent text stream 'READY' 0.37
+deepseek-v4-flash-agent image 'blue' 0.32
+deepseek-v4-flash-agent local edit '```python\nname = "beta"\n```' 2.16
+qwen4-35b-a3b-agent text stream 'READY' 1.08
+qwen4-35b-a3b-agent image 'blue' 0.87
+qwen4-35b-a3b-agent local edit '```python\nname = "beta"\n```' 0.8
+smoke session prefix 1798552073439528197
