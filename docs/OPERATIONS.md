@@ -41,3 +41,7 @@
 - LiteLLM 변경 전 callback과 config 파일을 보존하고 실제 요청이 idle이면 재시작한다. Redis shadow mode에서 시험 후 0으로 활성화할 수 있다.
 - OpenCode 공유 설정은 CIFS watcher 제약으로 reload가 필요할 수 있다. 실제 실행 중 세션 보호 후 해당 클라이언트/서버를 갱신한다.
 - 데이터베이스·모델 원본·키·인증정보를 이 저장소 외부에서 관리한다. 모델 배치는 [manifest](../models/manifest.json)를 사용한다. 실제 운영 백업 위치는 상세 인벤토리에 기록되어 있다.
+
+## OpenCode delegation policy (2026-12-31)
+
+The custom explore/general/reviewer/summary and Build/Plan delegation overrides were introduced on 2026-12-21, before Nemotron routing on 2026-12-23. The shared configuration returned to the original title-only agent override and denies the subagent tool globally. Existing tasks may complete normally; the primary agent uses the Decision alias for dynamic routing. Built-in OpenCode agents remain available as internal definitions, with subagent invocation denied.

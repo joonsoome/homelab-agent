@@ -457,3 +457,7 @@ A long-horizon session exhibited 51 Nemotron failures and 11 circuit-breaker fal
 | Services | LiteLLM health OK, both model servers healthy, OpenCode reload successful |
 
 The synthetic concurrency test used a fixed state with 6,777 aggregate prompt tokens and one existing ComfyUI workflow. All three concurrent calls completed within five seconds, and the image generation finished successfully. These observations are limited to the tested workload. Long-horizon production stability and contention with other diffusion workloads remain to be measured.
+
+### 2026-12-31 — OpenCode delegation reset
+
+The custom delegation setup predated Decision routing (2026-12-21 versus 2026-12-23). Restored the title-only agent configuration and removed automatic delegation instructions; global subagent permission is deny. Isolated agent inspection verified the deny rule for Build, Plan and the remaining built-in agents. Live shared config was saved, with reload deferred until existing child work ends.
