@@ -1,6 +1,6 @@
 # DGX Inventory — Decision Routing 및 OpenCode 하네스
 
-최종 갱신: 2026-12-29 (KST)
+최종 갱신: 2026-12-31 (KST)
 
 공개용 사본이다. 개인 세션·프로젝트 식별자 및 클라이언트 키 이름을 익명화했다. 실측 수치와 결정 정책은 유지했다.
 
@@ -20,7 +20,7 @@ Nemotron Decision, LiteLLM 모델 선택, OpenCode 컨텍스트 및 서브에이
 | DeepSeek OpenCode | input 409,600, output 131,072, buffer 15%, 자동 압축 348,160 |
 | Qwen | shared KV 524,288, per-slot context 262,144, LiteLLM input 229,376 / output 32,768 |
 | DCP | direct flash/high 및 DeepSeek agent min 200,000 / max 300,000, Qwen agent min 120,000 / max 170,000 |
-| Decision | policy version 2, 8 cycle 재판정/4 cycle 모델 변경 후 유지, timeout 2초, session TTL 3600초, cache TTL 300초, circuit breaker 3회/60초 |
+| Decision | v2.1 (policy version 3), 4 questions/5s, stage ≥4 cycles, periodic ≥8 cycles, 4-cycle cooldown, session TTL 3600s/cache TTL 300s/CB 3 failures per 60s |
 | OpenCode context | decision-context plugin, skill/namespace/MCP instructions 필터링 |
 
 ## 2026-12-29 — Decision policy v2 실제 적용
@@ -438,3 +438,22 @@ flowchart LR
 인벤토리 갱신 완료:
 - `/home/bear8203/AGENT-DGX-INVENTORY.md` Current Snapshot 및 2026-12-23 Change Log 항목 추가.
 - `/home/bear8203/MODEL-INVENTORY.md` Nemotron Decision 8B 및 신규 agent alias 항목 추가.
+
+
+## 2026-12-31 — Decision v2.1 operational update
+
+A long-horizon session exhibited 51 Nemotron failures and 11 circuit-breaker fallbacks in 120 routing records. Replaying three representative stages with a longer diagnostic deadline found that the original seven-question v2 took 3.217–4.331s. Four questions preserved the task-type decisions and reduced the latency to 1.887–2.541s. A single question used at most 2,460 tokens in the tested state, within the 8,192-token Decision slot; aggregate usage across seven independent questions was 15,943.
+
+- Four classifier questions, five-second timeout. Actual tool and consecutive failure signals are derived from request state.
+- Tool-stage re-evaluation requires at least four new cycles since the last decision, periodic re-evaluation remains at eight. Model switch cooldown remains four. Capability and context guards still apply. Model timeouts or circuit-breaker state preserve compatible existing targets, with Qwen preferred for fresh images.
+- Context recovery and actual repeated failures use deterministic recovery. Identical retried DeepSeek context-length errors request compaction. New telemetry records question count, error type and HTTP status.
+- gx10 OpenCode context plugin timeout aligned to five seconds. Nemotron context, model server configurations and DCP thresholds unchanged.
+
+| Verification | Result |
+|---|---|
+| Isolated callback | 30 route assertions and context/output/failure checks passed |
+| Both agent aliases | Text stream, image recognition, localized edit, tool-call round trip passed |
+| Shared GPU test | Four-question Decision idle 1.818s; during one Ideogram generation 3.222s, 4.047s, 4.071s; post-generation idle 1.819s |
+| Services | LiteLLM health OK, both model servers healthy, OpenCode reload successful |
+
+The synthetic concurrency test used a fixed state with 6,777 aggregate prompt tokens and one existing ComfyUI workflow. All three concurrent calls completed within five seconds, and the image generation finished successfully. These observations are limited to the tested workload. Long-horizon production stability and contention with other diffusion workloads remain to be measured.

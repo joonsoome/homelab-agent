@@ -84,6 +84,43 @@ async def main():
     else:
         raise AssertionError("video context guard")
     r._qwen_input_tokens = real_qwen
+    assert r.NEMOTRON_TIMEOUT == 5.0
+    assert len(r._build_questions("deepseek")) == len(r._build_questions("qwen")) == 4
+    try:
+        real_parse({"answers": {}})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing classifier answers accepted")
+    current = answer("simple_code_edit", 0.5)
+    stage_msgs = [user("Inspect and update one file")]
+    expect(await call(stage_msgs, "debounce"), "qwen4-35b-a3b-opencode", "initial")
+    for i in range(7):
+        stage_msgs += [{"role":"assistant","content":"","tool_calls":[{"id":f"d{i}","type":"function","function":{"name":"read" if i%2==0 else "edit","arguments":"{}"}}]},
+                       {"role":"tool","tool_call_id":f"d{i}","content":"completed"}]
+        resp = await call(stage_msgs,"debounce")
+        expect(resp, "qwen4-35b-a3b-opencode", "tool_stage_change" if i==3 else "tool_flow_keep")
+    async def unavailable(state, questions):
+        raise r.httpx.ReadTimeout("mock deadline")
+    r._call_nemotron = unavailable
+    stage_msgs += [{"role":"assistant","content":"done"},user("Continue with a related task")]
+    resp = await call(stage_msgs,"debounce")
+    expect(resp,"qwen4-35b-a3b-opencode","goal_change")
+    rec=resp["metadata"]["decision_router"]
+    assert rec["reason"]=="nemotron_failure_keep" and rec["decision_error_type"]=="ReadTimeout" and rec["decision_question_count"]==4,rec
+    r._call_nemotron = decide
+    r._parse_nemotron_response = lambda result: result
+    resp=await call([user("Another visual task")],"context-ds")
+    await r.proxy_handler_instance.async_post_call_failure_hook(resp, RuntimeError("context length exceeded"),None)
+    resp=await call([user("Another visual task")],"context-ds")
+    expect(resp,"deepseek-v4-flash-high","context_recovery")
+    await r.proxy_handler_instance.async_post_call_failure_hook(resp, RuntimeError("context length exceeded"),None)
+    try:
+        await call([user("Another visual task")],"context-ds")
+    except r.HTTPException as error:
+        assert error.status_code==400 and "context length" in error.detail
+    else:
+        raise AssertionError("identical DeepSeek context retry not stopped")
     for name, prompt in [
         ("read", "Read a known file and locate its existing validation function. Do not edit."),
         ("edit", "Perform one approved local edit in a known file and run its focused test."),

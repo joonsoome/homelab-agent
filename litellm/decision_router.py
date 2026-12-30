@@ -98,10 +98,11 @@ NEMOTRON_MODEL = os.environ.get(
     "DECISION_ROUTER_NEMOTRON_MODEL",
     "nemotron-decision-8b",
 )
-NEMOTRON_TIMEOUT = float(os.environ.get("DECISION_ROUTER_TIMEOUT", "2.0"))
+NEMOTRON_TIMEOUT = float(os.environ.get("DECISION_ROUTER_TIMEOUT", "5.0"))
 SHADOW_DEFAULT = os.environ.get("DECISION_ROUTER_SHADOW", "1")
-POLICY_VERSION = 2
+POLICY_VERSION = 3
 REDECISION_CYCLES = 8
+STAGE_REDECISION_CYCLES = 4
 SWITCH_COOLDOWN = 4
 SESSION_TTL = int(os.environ.get("DECISION_ROUTER_SESSION_TTL", "3600"))
 DECISION_CACHE_TTL = int(os.environ.get("DECISION_ROUTER_CACHE_TTL", "300"))
@@ -604,18 +605,6 @@ def _build_questions(agent_profile: str) -> Dict[str, Any]:
             "instructions": "Which model/profile is most suitable for this task?",
             "criteria": criteria,
         },
-        "needs_tools_or_skills": {
-            "type": "noul",
-            "instructions": "Are additional tools or skills needed beyond basic file read/edit/test?",
-        },
-        "repeated_failure": {
-            "type": "noul",
-            "instructions": "Have actual recent execution failures been repeated? Do not count historical errors, source code words, or already resolved failures.",
-        },
-        "stage_change": {
-            "type": "noul",
-            "instructions": "Has the task goal changed or entered a new stage?",
-        },
     }
 
 
@@ -640,9 +629,9 @@ def _parse_nemotron_response(response: Dict[str, Any]) -> Dict[str, Any]:
     reasoning_answer = answers.get("reasoning_needed", {})
     difficulty_answer = answers.get("difficulty", {})
     model_answer = answers.get("model_profile", {})
-    tools_answer = answers.get("needs_tools_or_skills", {})
-    failure_answer = answers.get("repeated_failure", {})
-    stage_answer = answers.get("stage_change", {})
+    required = {"task_type", "reasoning_needed", "difficulty", "model_profile"}
+    if not required.issubset(answers):
+        raise ValueError("Incomplete Nemotron decision response")
 
     return {
         "task_type": task_type_answer.get("choice", "other"),
@@ -652,9 +641,8 @@ def _parse_nemotron_response(response: Dict[str, Any]) -> Dict[str, Any]:
         "difficulty_confidence": float(difficulty_answer.get("confidence", 0.0)),
         "model_profile": model_answer.get("choice"),
         "model_profile_confidence": float(model_answer.get("confidence", 0.0)),
-        "needs_tools": float(tools_answer.get("noul", 0.0)) >= 0.5,
-        "repeated_failure": float(failure_answer.get("noul", 0.0)) >= 0.5,
-        "stage_change": float(stage_answer.get("noul", 0.0)) >= 0.5,
+        "needs_tools": task_type_answer.get("choice") == "tool_calling",
+        "repeated_failure": False,
     }
 
 
@@ -924,6 +912,8 @@ class DecisionRouterCallback(CustomLogger):
             elif in_tool_flow and not tool_identity:
                 trigger = "tool_flow_keep"
             elif outcome.get("context_error"):
+                if not new_request and previous.get("target", "").startswith("deepseek-"):
+                    raise HTTPException(status_code=400, detail="DeepSeek context length exceeded; compact the conversation.")
                 trigger = "context_recovery"
             elif failure_count >= 2 and (new_request or outcome.get("status") == "failure"):
                 trigger = "repeated_failure"
@@ -933,9 +923,12 @@ class DecisionRouterCallback(CustomLogger):
                 trigger = "compaction"
             elif new_user:
                 trigger = "goal_change"
-            elif since_switch >= SWITCH_COOLDOWN and recent_calls and (
-                previous.get("tool_names") and _tool_names(messages) != previous["tool_names"]
-            ) and not recent_calls.startswith("compress "):
+            elif (
+                cycles >= STAGE_REDECISION_CYCLES and since_switch >= SWITCH_COOLDOWN
+                and tool_identity and new_request and recent_calls
+                and previous.get("tool_names") and _tool_names(messages) != previous["tool_names"]
+                and not recent_calls.startswith("compress ")
+            ):
                 trigger = "tool_stage_change"
             elif cycles >= REDECISION_CYCLES and since_switch >= SWITCH_COOLDOWN:
                 trigger = "periodic_stage"
@@ -946,6 +939,9 @@ class DecisionRouterCallback(CustomLogger):
 
             nemotron_result: Optional[Dict[str, Any]] = None
             decision_latency_ms = 0.0
+            decision_error_type = None
+            decision_http_status = None
+            decision_question_count = 0
 
             if (
                 trigger in ("tool_flow_keep", "repeat_request_keep", "continuation_keep")
@@ -961,6 +957,10 @@ class DecisionRouterCallback(CustomLogger):
                     target = explicit_model
                     decision_source = "explicit_model"
                     reason = "explicit_model"
+                elif trigger in ("context_recovery", "repeated_failure"):
+                    target = previous.get("target") if previous.get("target") == "deepseek-v4-flash-max" else "deepseek-v4-flash-high"
+                    decision_source = "recovery_policy"
+                    reason = trigger
                 else:
                     state = _build_state(
                         agent_profile,
@@ -981,6 +981,7 @@ class DecisionRouterCallback(CustomLogger):
                         f"\nActual consecutive failure count: {failure_count}"
                     )
                     questions = _build_questions(agent_profile)
+                    decision_question_count = len(questions)
                     cache_key = hashlib.sha256(
                         (
                             agent_profile
@@ -1009,16 +1010,32 @@ class DecisionRouterCallback(CustomLogger):
                                 await _set_cached_decision(cache_key, nemotron_result)
                                 await _cb_record_success(agent_profile)
                                 decision_source = "nemotron"
-                            except Exception:
+                            except Exception as exc:
                                 decision_latency_ms = (time.time() - start) * 1000.0
+                                decision_error_type = type(exc).__name__
+                                if isinstance(exc, httpx.HTTPStatusError):
+                                    decision_http_status = exc.response.status_code
                                 await _cb_record_failure(agent_profile)
                                 nemotron_result = None
                                 decision_source = "nemotron_failure_fallback"
 
                     if nemotron_result is None:
-                        target = "qwen4-35b-a3b-instruct" if fresh_image and failure_count < 2 else DEFAULT_TARGET[agent_profile]
-                        reason = "nemotron_failure_default"
+                        if fresh_image and failure_count < 2:
+                            target = "qwen4-35b-a3b-opencode" if has_reasoning or tool_identity else "qwen4-35b-a3b-instruct"
+                            reason = "nemotron_failure_visual"
+                        elif previous.get("target") in DIRECT_ALIASES:
+                            target = previous["target"]
+                            reason = "nemotron_failure_keep"
+                        else:
+                            target = DEFAULT_TARGET[agent_profile]
+                            reason = "nemotron_failure_default"
                     else:
+                        # Derive execution signals from actual request state rather than extra model questions.
+                        nemotron_result = dict(
+                            nemotron_result,
+                            needs_tools=bool(tool_identity) or nemotron_result["task_type"] == "tool_calling",
+                            repeated_failure=failure_count >= 2,
+                        )
                         target, reason = _select_target(
                             agent_profile,
                             nemotron_result,
@@ -1071,6 +1088,9 @@ class DecisionRouterCallback(CustomLogger):
                 "previous_outcome": outcome.get("status"),
                 "previous_error_type": outcome.get("error_type"),
                 "latency_ms": round(decision_latency_ms, 2),
+                "decision_question_count": decision_question_count,
+                "decision_error_type": decision_error_type,
+                "decision_http_status": decision_http_status,
                 "shadow": shadow,
                 "trigger": trigger,
                 "failure_count": failure_count,

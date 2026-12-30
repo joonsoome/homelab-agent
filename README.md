@@ -1,6 +1,6 @@
 # Homelab Agent
 
-Public, sanitized operations snapshot for two NVIDIA DGX GB10 nodes and the LiteLLM control plane, captured on 2026-12-29. The active policy is Decision Router v2. It routes both agent aliases through Nemotron and prefers Qwen for bounded routine tasks, tool calls and ordinary vision work, with DeepSeek for complex reasoning and large contexts.
+Public, sanitized operations snapshot for two NVIDIA DGX GB10 nodes and the LiteLLM control plane, captured on 2026-12-29. The active policy is Decision Router v2.1 (2026-12-31). It routes both agent aliases through Nemotron and prefers Qwen for bounded routine tasks, tool calls and ordinary vision work, with DeepSeek for complex reasoning and large contexts.
 
 ## Direct vs. Agent — measured performance
 
@@ -14,14 +14,14 @@ Public, sanitized operations snapshot for two NVIDIA DGX GB10 nodes and the Lite
 | Multi-turn tool calling | 0.453 → **0.255 s** | 0.074 → 0.076 s |
 | Complex debugging | 0/3 → **3/3 passed** | 0/3 → **3/3 passed** |
 
-Measured on 2026-12-23 with the original Decision Router (three trials per condition). Times are mean elapsed seconds; timed rows achieved 3/3 passes in all conditions. Direct baselines were DeepSeek low and Qwen OpenCode LoRA xhigh; the Qwen direct failure exhausted the reasoning budget. The current v2 router has subsequent API and routing verification. [Full benchmark and methodology](docs/DGX_Inventory_Decision.md#5-beforeafter-benchmark-abcd-3회조건).
+Measured on 2026-12-23 with the original Decision Router (three trials per condition). Times are mean elapsed seconds; timed rows achieved 3/3 passes in all conditions. Direct baselines were DeepSeek low and Qwen OpenCode LoRA xhigh; the Qwen direct failure exhausted the reasoning budget. The current v2.1 router has subsequent API, routing and shared-GPU contention verification. [Full benchmark and methodology](docs/DGX_Inventory_Decision.md#5-beforeafter-benchmark-abcd-3회조건).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   OC[OpenCode / agent clients] --> P[LiteLLM CT112 :4000]
-  P --> D[Decision Router v2]
+  P --> D[Decision Router v2.1]
   D --> N[gx10 :11434 Nemotron Decision 8B]
   D --> Q[gx10 :11434 Qwen4]
   D --> DS[gx10-2 :8089 DeepSeek V4.1 TensorFold]
