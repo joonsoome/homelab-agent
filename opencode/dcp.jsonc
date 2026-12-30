@@ -5,13 +5,13 @@
       "litellm/deepseek-v4-flash": 200000,
       "litellm/deepseek-v4-flash-high": 200000,
       "litellm/deepseek-v4-flash-agent": 200000,
-      "litellm/qwen4-35b-a3b-agent": 120000
+      "litellm/qwen4-35b-a3b-agent": 200000
     },
     "modelMaxLimits": {
       "litellm/deepseek-v4-flash": 300000,
       "litellm/deepseek-v4-flash-high": 300000,
       "litellm/deepseek-v4-flash-agent": 300000,
-      "litellm/qwen4-35b-a3b-agent": 170000
+      "litellm/qwen4-35b-a3b-agent": 300000
     }
   }
 }

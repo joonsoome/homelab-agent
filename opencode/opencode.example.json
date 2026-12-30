@@ -27,8 +27,8 @@
             ]
           },
           "limit": {
-            "context": 262144,
-            "input": 229376,
+            "context": 524288,
+            "input": 491520,
             "output": 32768
           }
         },
@@ -46,8 +46,8 @@
             ]
           },
           "limit": {
-            "context": 262144,
-            "input": 229376,
+            "context": 524288,
+            "input": 491520,
             "output": 32768
           }
         },
@@ -65,8 +65,8 @@
             ]
           },
           "limit": {
-            "context": 262144,
-            "input": 229376,
+            "context": 524288,
+            "input": 491520,
             "output": 32768
           }
         },
@@ -137,8 +137,8 @@
             ]
           },
           "limit": {
-            "context": 262144,
-            "input": 229376,
+            "context": 524288,
+            "input": 491520,
             "output": 32768
           }
         }

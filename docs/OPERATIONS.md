@@ -18,9 +18,9 @@
 - 국소 코드 수정·도구 작업은 난도 ≤2.5에서 Qwen opencode, 2.5 초과~3.0 미만에서는 task confidence ≥0.7일 때 후보.
 - 중간 추론 Qwen thinking, 높은 난도/설계/반복 실패 DeepSeek high, 복잡 디버깅 및 난도 ≥3.5 DeepSeek max.
 - 새 사용자 입력, 새 이미지, compaction 추정, 도구 종류 변화, 8개 신규 요청 주기, 실제 컨텍스트 오류, 연속 실패 2회에서 재판정. 일반 전환 이후 4 cycle 안정화 조건. 도구 변경 재판정은 마지막 판정 후 최소 4 cycle. Nemotron 4개 질문, 5초 timeout. 판정 실패 시 기존 호환 모델 유지.
-- 명시 모델 요청과 이미지/영상/추론 호환성, 입력·출력 예산 우선 적용. Qwen으로 자동 전환할 때 soft 180K, Qwen hard input 229,376 / output 32,768. DeepSeek input 917,504 / output 131,072.
+- 명시 모델 요청과 이미지/영상/추론 호환성, 입력·출력 예산 우선 적용. Qwen으로 자동 전환할 때 soft 320K, Qwen hard input 491,520 / output 32,768. 512K 공유 KV 풀과 8개 슬롯은 동적으로 공유되며 per-slot 고정 제한은 제거했다. DeepSeek input 917,504 / output 131,072.
 - Qwen 영상 전용 capability, 일반 이미지 Qwen 우선. 이미지당 8192 토큰 추정 여유와 실제 상류 검증 병행.
-- DCP DeepSeek agent 200K/300K, Qwen agent 120K/170K. OpenCode DeepSeek 입력 운영 한도 409,600, buffer 15%, 자동 압축 348,160.
+- DCP DeepSeek agent 200K/300K, Qwen agent 200K/300K. OpenCode DeepSeek 입력 운영 한도 409,600, buffer 15%, 자동 압축 348,160.
 
 ## 검증 및 남은 항목
 
@@ -45,3 +45,7 @@
 ## OpenCode delegation policy (2026-12-31)
 
 The custom explore/general/reviewer/summary and Build/Plan delegation overrides were introduced on 2026-12-21, before Nemotron routing on 2026-12-23. The shared configuration returned to the original title-only agent override and denies the subagent tool globally. Existing tasks may complete normally; the primary agent uses the Decision alias for dynamic routing. Built-in OpenCode agents remain available as internal definitions, with subagent invocation denied.
+
+## Dynamic Qwen context (2026-12-31)
+
+The two active OpenCode sessions were stopped by the operator before maintenance. Qwen now exposes eight slots at 524,288 tokens, with a single shared KV pool and default preemption behavior. LiteLLM and OpenCode advertise input 491,520, output 32,768. Actual native tokenizer guard tests passed: 320,022 tokens selected Qwen; 332,022 exceeded the automatic switch threshold and selected DeepSeek; 492,022 exceeded the Qwen hard input limit. Both agent text/image/edit/tool smoke tests passed. Build and Plan subagent deny was verified against the reloaded OpenCode runtime. Longer multi-slot pool saturation remains untested.

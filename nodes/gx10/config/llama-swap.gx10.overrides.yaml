@@ -75,7 +75,7 @@ models:
 
   qwen4-35b-a3b-uncensored:
     name: Qwen4-35B-A3B-Unbound-v2.0-Q5_K_M-Paired-Vision
-    description: "Unbound v2.0 Paired Q5_K_M with Q8_0 PLE, BF16 vision, OpenCode LoRA, embedded MTP; 524288 shared context, 262144 per slot, and eight slots."
+    description: "Unbound v2.0 Paired Q5_K_M with Q8_0 PLE, BF16 vision, OpenCode LoRA, embedded MTP; 524288 shared context, dynamic per-request allocation, and eight slots."
     concurrencyLimit: 8
     ttl: -1
     cmd: >-
@@ -84,7 +84,7 @@ models:
       --ple /home/bear8203/llama.cpp/models/qwen4-unbound-v14-q4km/Qwen4-35B-A3B-Unbound-engram-Q8_0.gguf
       --lora-scaled /home/bear8203/llama.cpp/adapters/qwen4-opencode-harness/qwen4-opencode-harness-f16.gguf:0.0
       --mmproj /home/bear8203/llama.cpp/models/qwen4-unbound-v20-q5km/mmproj-BF16.gguf
-      --ctx-size 524288 --parallel 8 --kv-unified --kv-unified-per-slot 262144 --cont-batching
+      --ctx-size 524288 --parallel 8 --kv-unified --cont-batching
       --batch-size 2048 --ubatch-size 1024 --cache-type-k q8_0 --cache-type-v q8_0
       --cache-ram 12288 --cache-reuse 2048 --cache-idle-slots --cache-prompt
       --ctx-checkpoints 48 --checkpoint-min-step 2048 --slot-prompt-similarity 0.35

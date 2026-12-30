@@ -18,8 +18,8 @@ Nemotron Decision, LiteLLM 모델 선택, OpenCode 컨텍스트 및 서브에이
 | Qwen agent | speed-first, 기본 fallback opencode |
 | DeepSeek native / LiteLLM | context 1,048,576 / input 917,504 / output 131,072 |
 | DeepSeek OpenCode | input 409,600, output 131,072, buffer 15%, 자동 압축 348,160 |
-| Qwen | shared KV 524,288, per-slot context 262,144, LiteLLM input 229,376 / output 32,768 |
-| DCP | direct flash/high 및 DeepSeek agent min 200,000 / max 300,000, Qwen agent min 120,000 / max 170,000 |
+| Qwen | shared KV 524,288, dynamic per-request context up to 524,288, LiteLLM input 491,520 / output 32,768 |
+| DCP | direct flash/high 및 DeepSeek agent min 200,000 / max 300,000, Qwen agent min 200,000 / max 300,000 |
 | Decision | v2.1 (policy version 3), 4 questions/5s, stage ≥4 cycles, periodic ≥8 cycles, 4-cycle cooldown, session TTL 3600s/cache TTL 300s/CB 3 failures per 60s |
 | OpenCode context | decision-context plugin, skill/namespace/MCP instructions 필터링 |
 
@@ -461,3 +461,18 @@ The synthetic concurrency test used a fixed state with 6,777 aggregate prompt to
 ### 2026-12-31 — OpenCode delegation reset
 
 The custom delegation setup predated Decision routing (2026-12-21 versus 2026-12-23). Restored the title-only agent configuration and removed automatic delegation instructions; global subagent permission is deny. Isolated agent inspection verified the deny rule for Build, Plan and the remaining built-in agents. Live shared config was saved, with reload deferred until existing child work ends.
+
+
+### 2026-12-31 — Dynamic Qwen 512K shared context activated
+
+The explicit per-slot limit was removed, leaving the existing 524,288-token unified KV pool and eight concurrent slots. The live API reports 524,288 for each slot; capacity is dynamically shared across requests. The four Qwen aliases now advertise a 491,520-token input and a 32,768-token output budget. Decision automatic DeepSeek-to-Qwen switch guard is 327,680 tokens. Qwen agent DCP thresholds are 200,000/300,000.
+
+| Verification | Result |
+|---|---|
+| Runtime | Eight 524,288-token slots |
+| Native tokenizer, automatic switch | 320,022 → Qwen; 332,022 → DeepSeek |
+| Native tokenizer, hard input | 492,022 → DeepSeek |
+| Both aliases | Text, image, edit, tool-call roundtrip passed |
+| OpenCode | Reload successful; Build/Plan subagent invocation denied |
+
+Both active OpenCode sessions had ended before the queued maintenance began. The gx10 llama-swap and CT112 LiteLLM services were restarted; gx10-2 and ComfyUI were retained. Long-context generation at saturation and concurrent multi-slot workloads remain untested.
